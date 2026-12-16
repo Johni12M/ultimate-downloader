@@ -260,7 +260,12 @@ function westermann(email, passwd, deleteAllOldTempImages) {
             }}
             */
             var mainjs = res.data;
-            var p = mainjs.match(/backendUrl\w*:\w*/).index;
+            var backendUrlMatch = mainjs.match(/backendUrl\w*\s*:\s*/);
+            if (!backendUrlMatch) {
+                console.log("Could not find backend configuration in Westermann app");
+                return;
+            }
+            var p = backendUrlMatch.index;
             var environment = expandToNearestJSONObject(mainjs, p)
             /*var p0 = p;
             for(var braces = 0; braces != -1; p0--) {
