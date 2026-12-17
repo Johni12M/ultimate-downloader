@@ -260,13 +260,23 @@ function westermann(email, passwd, deleteAllOldTempImages) {
             }}
             */
             var mainjs = res.data;
-            var backendUrlMatch = mainjs.match(/backendUrl\w*\s*:\s*/);
+            var backendUrlMatch = mainjs.match(/(?:["']backendUrl\w*["']|backendUrl\w*)\s*:\s*/);
             if (!backendUrlMatch) {
                 console.log("Could not find backend configuration in Westermann app");
                 return;
             }
             var p = backendUrlMatch.index;
-            var environment = expandToNearestJSONObject(mainjs, p)
+            var environment;
+            try {
+                environment = expandToNearestJSONObject(mainjs, p);
+            } catch (err) {
+                console.log("Could not parse backend configuration in Westermann app");
+                return;
+            }
+            if (!environment || typeof environment.backendUrl !== "string" || !environment.backendUrl) {
+                console.log("Could not find backend URL in Westermann app");
+                return;
+            }
             /*var p0 = p;
             for(var braces = 0; braces != -1; p0--) {
                 if(mainjs[p0] == "}") braces++;
